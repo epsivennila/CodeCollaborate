@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeCollab - Collaborative Coding Learning Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'sans-serif'],
+                        'mono': ['JetBrains Mono', 'monospace']
+                    },
+                    colors: {
+                        primary: '#1976D2',
+                        secondary: '#388E3C',
+                        accent: '#FF6F00',
+                        success: '#4CAF50',
+                        error: '#F44336',
+                        warning: '#FF9800'
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .code-editor {
+            background: #1e1e1e;
+            color: #d4d4d4;
+        }
+        .syntax-keyword { color: #569cd6; }
+        .syntax-string { color: #ce9178; }
+        .syntax-comment { color: #6a9955; }
+        .syntax-number { color: #b5cea8; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+
+<!-- @COMPONENT: AppContainer -->
+<div id="app-container" class="min-h-screen">
+
+    <!-- ADMIN LOGIN/HOMEPAGE SCREEN -->
+    <!-- @COMPONENT: AdminHomepage -->
+    <div id="admin-homepage" class="screen">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b border-gray-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center">
+                        <i class="fas fa-code text-primary text-2xl mr-3"></i>
+                        <h1 class="text-2xl font-bold text-gray-900">CodeCollab</h1>
+                        <span class="ml-3 px-2 py-1 bg-primary/10 text-primary text-xs font-medium rounded-full">Teacher</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-sm text-gray-500" data-bind="user.name">Prof. Sarah Johnson</span>
+                        <button class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                        <button class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">Welcome to Your Teaching Dashboard</h2>
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">Start collaborative coding sessions or manage your problem sets to enhance student learning.</p>
+            </div>
+
+            <!-- Action Cards -->
+            <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <!-- Start New Session Card -->
+                <div class="bg-white rounded-2xl shadow-lg p-8 hover:shadow-xl transition-shadow duration-300 border border-gray-100">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-play text-primary text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-4">Start New Session</h3>
+                        <p class="text-gray-600 mb-8">Create a new collaborative coding session and get a shareable link for your students.</p>
+                        <button 
+                            onclick="showSessionPopup()"
+                            data-event="click:startNewSession"
+                            class="w-full bg-primary hover:bg-blue-700 text-white font-semibold py-4 px-6 rounded-xl transition-colors duration-200 flex items-center justify-center">
+                            <i class="fas fa-rocket mr-2"></i>
+                            Start Session
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Problems Card -->
+                <div class="bg-white rounded-2xl shadow-lg p-8 hover:shadow-xl transition-shadow duration-300 border border-gray-100">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-puzzle-piece text-accent text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-4">Manage Problems</h3>
+                        <p class="text-gray-600 mb-8">Create, edit, or delete coding problems for your sessions and assignments.</p>
+                        <button 
+                            onclick="showProblemsScreen()"
+                            data-event="click:manageProblems"
+                            class="w-full bg-accent hover:bg-orange-600 text-white font-semibold py-4 px-6 rounded-xl transition-colors duration-200 flex items-center justify-center">
+                            <i class="fas fa-edit mr-2"></i>
+                            Manage Problems
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Sessions -->
+            <div class="mt-16">
+                <h3 class="text-2xl font-bold text-gray-900 mb-6">Recent Sessions</h3>
+                <div class="bg-white rounded-xl shadow-md border border-gray-200">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-lg font-semibold text-gray-900">Session History</h4>
+                            <button class="text-primary hover:text-blue-700 text-sm font-medium">View All</button>
+                        </div>
+                    </div>
+                    <!-- @MAP: recentSessions.map(session => ( -->
+                    <div class="px-6 py-4 border-b border-gray-100 hover:bg-gray-50" data-mock="true">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-medium text-gray-900">Data Structures Practice</p>
+                                <p class="text-sm text-gray-500">12 participants • 2 hours ago</p>
+                            </div>
+                            <span class="px-2 py-1 bg-success/10 text-success text-xs font-medium rounded-full">Completed</span>
+                        </div>
+                    </div>
+                    <div class="px-6 py-4 border-b border-gray-100 hover:bg-gray-50" data-mock="true">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-medium text-gray-900">Algorithm Workshop</p>
+                                <p class="text-sm text-gray-500">8 participants • 1 day ago</p>
+                            </div>
+                            <span class="px-2 py-1 bg-success/10 text-success text-xs font-medium rounded-full">Completed</span>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+            </div>
+        </main>
+    </div>
+    <!-- @END_COMPONENT: AdminHomepage -->
+
+    <!-- SESSION URL POPUP -->
+    <!-- @COMPONENT: SessionURLPopup -->
+    <div id="session-popup" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-8">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-check text-success text-2xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 mb-4">Session Created!</h3>
+                <p class="text-gray-600 mb-6">Share this link with your students to join the session.</p>
+                
+                <div class="bg-gray-50 rounded-xl p-4 mb-6">
+                    <div class="flex items-center justify-between">
+                        <span class="text-primary font-mono text-sm font-medium" data-bind="session.shortUrl">codecollab.io/s/abc123</span>
+                        <button onclick="copyToClipboard()" class="text-primary hover:text-blue-700 ml-2">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex space-x-3">
+                    <button 
+                        onclick="hideSessionPopup()"
+                        class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-3 px-4 rounded-xl transition-colors duration-200">
+                        Close
+                    </button>
+                    <button 
+                        onclick="joinSession()"
+                        data-event="click:joinSession"
+                        class="flex-1 bg-primary hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-xl transition-colors duration-200">
+                        Join Session
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: SessionURLPopup -->
+
+    <!-- ADMIN SESSION VIEW (THREE PANES) -->
+    <!-- @COMPONENT: AdminSessionView -->
+    <div id="admin-session" class="screen hidden h-screen flex flex-col">
+        <!-- Session Header -->
+        <header class="bg-white shadow-sm border-b border-gray-200 flex-shrink-0">
+            <div class="px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <button onclick="goToHomepage()" class="text-gray-500 hover:text-gray-700 mr-4">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <h1 class="text-xl font-bold text-gray-900">Live Session</h1>
+                        <span class="ml-3 px-2 py-1 bg-success/10 text-success text-xs font-medium rounded-full">
+                            <i class="fas fa-circle text-xs mr-1"></i>Active
+                        </span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-sm text-gray-500">Session ID: <span class="font-mono" data-bind="session.id">abc123</span></span>
+                        <button class="bg-error hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                            End Session
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Three Pane Layout -->
+        <div class="flex-1 flex overflow-hidden">
+            <!-- Left Pane - Participants List -->
+            <div class="w-1/4 bg-white border-r border-gray-200 flex flex-col">
+                <div class="px-4 py-3 border-b border-gray-200">
+                    <h3 class="font-semibold text-gray-900 flex items-center">
+                        <i class="fas fa-users mr-2"></i>
+                        Participants <span class="ml-2 text-sm text-gray-500" data-bind="participants.count">(8)</span>
+                    </h3>
+                </div>
+                <div class="flex-1 overflow-y-auto">
+                    <!-- @MAP: participants.map(participant => ( -->
+                    <div class="participant-item px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100 selected" 
+                         onclick="selectParticipant(this)" 
+                         data-mock="true">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center mr-3">
+                                    <span class="text-primary text-xs font-medium">AJ</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-900 text-sm">Alex Johnson</p>
+                                    <p class="text-xs text-gray-500">Writing code...</p>
+                                </div>
+                            </div>
+                            <div class="w-2 h-2 bg-success rounded-full"></div>
+                        </div>
+                    </div>
+                    <div class="participant-item px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100" 
+                         onclick="selectParticipant(this)" 
+                         data-mock="true">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 bg-accent/10 rounded-full flex items-center justify-center mr-3">
+                                    <span class="text-accent text-xs font-medium">MS</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-900 text-sm">Maria Santos</p>
+                                    <p class="text-xs text-gray-500">Idle</p>
+                                </div>
+                            </div>
+                            <div class="w-2 h-2 bg-warning rounded-full"></div>
+                        </div>
+                    </div>
+                    <div class="participant-item px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100" 
+                         onclick="selectParticipant(this)" 
+                         data-mock="true">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 bg-secondary/10 rounded-full flex items-center justify-center mr-3">
+                                    <span class="text-secondary text-xs font-medium">DL</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-900 text-sm">David Lee</p>
+                                    <p class="text-xs text-gray-500">Testing code</p>
+                                </div>
+                            </div>
+                            <div class="w-2 h-2 bg-success rounded-full"></div>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+            </div>
+
+            <!-- Middle Pane - Code Viewer -->
+            <div class="flex-1 flex flex-col">
+                <div class="px-4 py-3 border-b border-gray-200 bg-white">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-semibold text-gray-900">Code - <span data-bind="selectedParticipant.name">Alex Johnson</span></h3>
+                        <div class="flex items-center space-x-3">
+                            <select class="text-sm border border-gray-300 rounded-lg px-3 py-1">
+                                <option>Python</option>
+                                <option>Java</option>
+                                <option>JavaScript</option>
+                                <option>C++</option>
+                            </select>
+                            <button 
+                                onclick="executeCode()"
+                                data-event="click:executeCode"
+                                class="bg-secondary hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center">
+                                <i class="fas fa-play mr-2"></i>
+                                Execute
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-1 code-editor font-mono text-sm p-4 overflow-auto" data-mock="true">
+                    <div class="space-y-1">
+                        <div><span class="text-gray-500 select-none">1  </span><span class="syntax-keyword">def</span> <span class="text-white">bubble_sort</span><span class="text-white">(</span><span class="text-white">arr</span><span class="text-white">):</span></div>
+                        <div><span class="text-gray-500 select-none">2  </span>    <span class="syntax-keyword">for</span> <span class="text-white">i</span> <span class="syntax-keyword">in</span> <span class="syntax-keyword">range</span><span class="text-white">(</span><span class="syntax-keyword">len</span><span class="text-white">(</span><span class="text-white">arr</span><span class="text-white">)):</span></div>
+                        <div><span class="text-gray-500 select-none">3  </span>        <span class="syntax-keyword">for</span> <span class="text-white">j</span> <span class="syntax-keyword">in</span> <span class="syntax-keyword">range</span><span class="text-white">(</span><span class="syntax-number">0</span><span class="text-white">,</span> <span class="syntax-keyword">len</span><span class="text-white">(</span><span class="text-white">arr</span><span class="text-white">)</span> <span class="text-white">-</span> <span class="text-white">i</span> <span class="text-white">-</span> <span class="syntax-number">1</span><span class="text-white">):</span></div>
+                        <div><span class="text-gray-500 select-none">4  </span>            <span class="syntax-keyword">if</span> <span class="text-white">arr</span><span class="text-white">[</span><span class="text-white">j</span><span class="text-white">]</span> <span class="text-white">&gt;</span> <span class="text-white">arr</span><span class="text-white">[</span><span class="text-white">j</span> <span class="text-white">+</span> <span class="syntax-number">1</span><span class="text-white">]:</span></div>
+                        <div><span class="text-gray-500 select-none">5  </span>                <span class="text-white">arr</span><span class="text-white">[</span><span class="text-white">j</span><span class="text-white">],</span> <span class="text-white">arr</span><span class="text-white">[</span><span class="text-white">j</span> <span class="text-white">+</span> <span class="syntax-number">1</span><span class="text-white">]</span> <span class="text-white">=</span> <span class="text-white">arr</span><span class="text-white">[</span><span class="text-white">j</span> <span class="text-white">+</span> <span class="syntax-number">1</span><span class="text-white">],</span> <span class="text-white">arr</span><span class="text-white">[</span><span class="text-white">j</span><span class="text-white">]</span></div>
+                        <div><span class="text-gray-500 select-none">6  </span>    <span class="syntax-keyword">return</span> <span class="text-white">arr</span></div>
+                        <div><span class="text-gray-500 select-none">7  </span></div>
+                        <div><span class="text-gray-500 select-none">8  </span><span class="syntax-comment"># Test the function</span></div>
+                        <div><span class="text-gray-500 select-none">9  </span><span class="text-white">numbers</span> <span class="text-white">=</span> <span class="text-white">[</span><span class="syntax-number">64</span><span class="text-white">,</span> <span class="syntax-number">34</span><span class="text-white">,</span> <span class="syntax-number">25</span><span class="text-white">,</span> <span class="syntax-number">12</span><span class="text-white">,</span> <span class="syntax-number">22</span><span class="text-white">,</span> <span class="syntax-number">11</span><span class="text-white">,</span> <span class="syntax-number">90</span><span class="text-white">]</span></div>
+                        <div><span class="text-gray-500 select-none">10 </span><span class="syntax-keyword">print</span><span class="text-white">(</span><span class="syntax-string">"Sorted array:"</span><span class="text-white">,</span> <span class="text-white">bubble_sort</span><span class="text-white">(</span><span class="text-white">numbers</span><span class="text-white">))</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Pane - Output -->
+            <div class="w-1/4 bg-gray-50 border-l border-gray-200 flex flex-col">
+                <div class="px-4 py-3 border-b border-gray-200 bg-white">
+                    <h3 class="font-semibold text-gray-900 flex items-center">
+                        <i class="fas fa-terminal mr-2"></i>
+                        Output
+                    </h3>
+                </div>
+                <div class="flex-1 p-4 font-mono text-sm overflow-auto">
+                    <!-- Execution Status -->
+                    <div class="mb-4">
+                        <div class="flex items-center text-success mb-2">
+                            <i class="fas fa-check-circle mr-2"></i>
+                            <span class="font-medium">Execution Successful</span>
+                        </div>
+                        <div class="text-xs text-gray-500">Runtime: 0.023s</div>
+                    </div>
+                    
+                    <!-- Output Content -->
+                    <div class="bg-white border border-gray-200 rounded-lg p-3" data-mock="true">
+                        <div class="text-gray-900">
+                            Sorted array: [11, 12, 22, 25, 34, 64, 90]
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: AdminSessionView -->
+
+    <!-- PROBLEMS MANAGEMENT SCREEN -->
+    <!-- @COMPONENT: ProblemsManagement -->
+    <div id="problems-screen" class="screen hidden">
+        <header class="bg-white shadow-sm border-b border-gray-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center">
+                        <button onclick="goToHomepage()" class="text-gray-500 hover:text-gray-700 mr-4">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <h1 class="text-2xl font-bold text-gray-900">Problems Management</h1>
+                    </div>
+                    <button onclick="showAddProblemModal()" class="bg-primary hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium flex items-center">
+                        <i class="fas fa-plus mr-2"></i>
+                        Add Problem
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Problems List -->
+            <div class="bg-white rounded-xl shadow-md border border-gray-200">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold text-gray-900">All Problems</h3>
+                        <div class="flex items-center space-x-4">
+                            <div class="relative">
+                                <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                                <input type="text" placeholder="Search problems..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-primary focus:border-primary">
+                            </div>
+                            <select class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                                <option>All Categories</option>
+                                <option>Arrays</option>
+                                <option>Algorithms</option>
+                                <option>Data Structures</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Problems Table -->
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Problem</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Difficulty</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <!-- @MAP: problems.map(problem => ( -->
+                            <tr class="hover:bg-gray-50" data-mock="true">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900">Two Sum Problem</div>
+                                        <div class="text-sm text-gray-500">Find two numbers that add up to target</div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Easy</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Arrays</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2 days ago</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <button class="text-primary hover:text-blue-700 mr-4">Edit</button>
+                                    <button class="text-error hover:text-red-700">Delete</button>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50" data-mock="true">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900">Binary Search Tree</div>
+                                        <div class="text-sm text-gray-500">Implement BST operations</div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Medium</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Data Structures</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">5 days ago</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <button class="text-primary hover:text-blue-700 mr-4">Edit</button>
+                                    <button class="text-error hover:text-red-700">Delete</button>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50" data-mock="true">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900">Graph Traversal</div>
+                                        <div class="text-sm text-gray-500">DFS and BFS implementation</div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Hard</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Algorithms</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">1 week ago</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <button class="text-primary hover:text-blue-700 mr-4">Edit</button>
+                                    <button class="text-error hover:text-red-700">Delete</button>
+                                </td>
+                            </tr>
+                            <!-- @END_MAP )) -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    <!-- @END_COMPONENT: ProblemsManagement -->
+
+    <!-- STUDENT VIEW SCREEN -->
+    <!-- @COMPONENT: StudentView -->
+    <div id="student-view" class="screen hidden h-screen flex flex-col">
+        <header class="bg-white shadow-sm border-b border-gray-200 flex-shrink-0">
+            <div class="px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <i class="fas fa-code text-primary text-xl mr-3"></i>
+                        <h1 class="text-xl font-bold text-gray-900">CodeCollab</h1>
+                        <span class="ml-3 px-2 py-1 bg-secondary/10 text-secondary text-xs font-medium rounded-full">Student</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-sm text-gray-500">Connected as: <span data-bind="student.name">Alex Johnson</span></span>
+                        <div class="w-2 h-2 bg-success rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-1 flex">
+            <!-- Code Editor -->
+            <div class="flex-1 flex flex-col">
+                <div class="px-4 py-3 border-b border-gray-200 bg-white">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-semibold text-gray-900">Code Editor</h3>
+                        <div class="flex items-center space-x-3">
+                            <select class="text-sm border border-gray-300 rounded-lg px-3 py-1">
+                                <option>Python</option>
+                                <option>Java</option>
+                                <option>JavaScript</option>
+                                <option>C++</option>
+                            </select>
+                            <button 
+                                data-event="click:runCode"
+                                class="bg-secondary hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center">
+                                <i class="fas fa-play mr-2"></i>
+                                Run Code
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-1 code-editor font-mono text-sm p-4 overflow-auto">
+                    <!-- Student's editable code area -->
+                    <textarea 
+                        class="w-full h-full bg-transparent text-white resize-none border-none outline-none"
+                        placeholder="# Write your code here..."
+                        data-implementation="Replace with Monaco Editor or similar"
+                    ></textarea>
+                </div>
+            </div>
+
+            <!-- Right Panel - Problem & Output -->
+            <div class="w-1/3 bg-gray-50 border-l border-gray-200 flex flex-col">
+                <!-- Problem Statement -->
+                <div class="flex-1 border-b border-gray-200 bg-white">
+                    <div class="px-4 py-3 border-b border-gray-200">
+                        <h3 class="font-semibold text-gray-900">Problem Statement</h3>
+                    </div>
+                    <div class="p-4 overflow-auto max-h-64" data-mock="true">
+                        <h4 class="font-semibold text-gray-900 mb-3">Two Sum Problem</h4>
+                        <p class="text-gray-600 text-sm mb-4">Given an array of integers and a target sum, return the indices of two numbers that add up to the target.</p>
+                        
+                        <div class="mb-4">
+                            <h5 class="font-medium text-gray-900 mb-2">Example:</h5>
+                            <div class="bg-gray-100 rounded-lg p-3 font-mono text-sm">
+                                <div>Input: nums = [2,7,11,15], target = 9</div>
+                                <div>Output: [0,1]</div>
+                                <div class="text-gray-600">Explanation: nums[0] + nums[1] = 2 + 7 = 9</div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h5 class="font-medium text-gray-900 mb-2">Constraints:</h5>
+                            <ul class="text-sm text-gray-600 space-y-1">
+                                <li>• 2 ≤ nums.length ≤ 10^4</li>
+                                <li>• -10^9 ≤ nums[i] ≤ 10^9</li>
+                                <li>• Only one valid answer exists</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Output Panel -->
+                <div class="flex-1">
+                    <div class="px-4 py-3 border-b border-gray-200 bg-white">
+                        <h3 class="font-semibold text-gray-900">Console Output</h3>
+                    </div>
+                    <div class="p-4 font-mono text-sm overflow-auto">
+                        <div class="bg-white border border-gray-200 rounded-lg p-3" data-mock="true">
+                            <div class="text-gray-600 text-xs mb-2">Ready to run code...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: StudentView -->
+
+</div>
+<!-- @END_COMPONENT: AppContainer -->
+
+<script>
+(function() {
+    'use strict';
+    
+    // TODO: Implement real state management and API integration
+    
+    // Screen Management
+    function showScreen(screenId) {
+        const screens = document.querySelectorAll('.screen');
+        screens.forEach(screen => screen.classList.add('hidden'));
+        document.getElementById(screenId).classList.remove('hidden');
+    }
+    
+    // Navigation Functions
+    window.goToHomepage = function() {
+        showScreen('admin-homepage');
+    };
+    
+    window.showProblemsScreen = function() {
+        showScreen('problems-screen');
+    };
+    
+    window.joinSession = function() {
+        showScreen('admin-session');
+        hideSessionPopup();
+    };
+    
+    // Popup Management
+    window.showSessionPopup = function() {
+        document.getElementById('session-popup').classList.remove('hidden');
+        // TODO: Implement actual session creation API call
+        // TODO: Generate real short URL
+    };
+    
+    window.hideSessionPopup = function() {
+        document.getElementById('session-popup').classList.add('hidden');
+    };
+    
+    // Utility Functions
+    window.copyToClipboard = function() {
+        // TODO: Implement clipboard functionality
+        console.log('URL copied to clipboard');
+    };
+    
+    window.executeCode = function() {
+        // TODO: Implement code execution API
+        console.log('Executing code...');
+    };
+    
+    window.selectParticipant = function(element) {
+        // Remove selected class from all participants
+        document.querySelectorAll('.participant-item').forEach(item => {
+            item.classList.remove('selected', 'bg-blue-50', 'border-l-4', 'border-primary');
+        });
+        
+        // Add selected class to clicked participant
+        element.classList.add('selected', 'bg-blue-50', 'border-l-4', 'border-primary');
+        
+        // TODO: Load participant's code in the middle pane
+        console.log('Loading participant code...');
+    };
+    
+    window.showAddProblemModal = function() {
+        // TODO: Implement add problem modal
+        console.log('Show add problem modal');
+    };
+    
+    // Initialize the application
+    document.addEventListener('DOMContentLoaded', function() {
+        // Show admin homepage by default
+        showScreen('admin-homepage');
+        
+        // TODO: Implement authentication check
+        // TODO: Determine user role and show appropriate interface
+        // TODO: Initialize real-time connection for collaborative features
+    });
+    
+})();
+</script>
+
+</body>
+</html>
